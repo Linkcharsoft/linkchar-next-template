@@ -1,4 +1,5 @@
 import { withSentryConfig } from '@sentry/nextjs/config'
+import { SENTRY_APPLICATION_KEY } from './src/utils/sentryNoise'
 import type { NextConfig } from 'next'
 
 // Report-Only: violations are reported (console + Sentry when DSN is set), nothing is blocked.
@@ -192,7 +193,10 @@ export default withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
 
   // Tunnels browser→Sentry requests to dodge ad-blockers (adds server load)
-  tunnelRoute: '/monitoring'
+  tunnelRoute: '/monitoring',
+
+  // Tags our browser bundles so `thirdPartyErrorFilterIntegration` tells our frames from injected ones
+  applicationKey: SENTRY_APPLICATION_KEY
 
   // No `webpack` block: its options are a no-op under Turbopack (Next 16 default build)
 })

@@ -1,7 +1,8 @@
 import * as Sentry from '@sentry/nextjs'
-import { APP_ENV } from './constants/env'
+import { API_URL, APP_ENV, DOMAIN, MEDIA_URL } from './constants/env'
 import { SENTRY_DATA_COLLECTION } from './constants/sentry'
 import { captureInfo } from './utils/captureError'
+import { CLIENT_DENY_URLS, CLIENT_IGNORE_ERRORS, noiseFilterIntegration, SENTRY_APPLICATION_KEY } from './utils/sentryNoise'
 
 const isDev = APP_ENV === 'development'
 const isStaging = APP_ENV === 'staging'
@@ -31,7 +32,18 @@ Sentry.init({
   enabled: values.enabled,
 
   // Session Replay is added lazily below to keep its chunk off the critical bundle
-  integrations: [],
+  integrations: [
+    // Drops errors with no frame from our bundles: extensions, injected and inline scripts, WebViews.
+    Sentry.thirdPartyErrorFilterIntegration({
+      filterKeys: [SENTRY_APPLICATION_KEY],
+      behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
+      ignoreSentryInternalFrames: true
+    }),
+    noiseFilterIntegration([DOMAIN, API_URL, MEDIA_URL])
+  ],
+
+  ignoreErrors: CLIENT_IGNORE_ERRORS,
+  denyUrls: CLIENT_DENY_URLS,
 
   tracesSampleRate: values.traces,
   debug: values.debug,
