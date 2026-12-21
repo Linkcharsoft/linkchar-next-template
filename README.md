@@ -185,6 +185,28 @@ Sentry is fully integrated with environment-aware configuration:
 - **Ad-blocker bypass**: Tunnel route at `/monitoring`
 - **Source maps**: Automatically uploaded during build
 - **Privacy**: Text masking and media blocking in production replays
+- **Noise filter** (`src/utils/sentryNoise.ts`): errors nobody can act on never leave the browser or the server, so they don't open issues
+
+### What the noise filter drops
+
+| Where | Mechanism | What |
+| --- | --- | --- |
+| Browser | `ignoreErrors` (`CLIENT_IGNORE_ERRORS`) | Bridges of in-app browsers and WebViews (Facebook, Instagram, SnapTube), globals injected by alternative browsers, version skew after a deploy (`ChunkLoadError`, Turbopack's missing module factory, unknown Server Action), the Replay bundle blocked by an ad blocker |
+| Browser | `denyUrls` (`CLIENT_DENY_URLS`) | Errors thrown inside a browser extension (`chrome-extension://`, `moz-extension://`, `safari-web-extension://`…) |
+| Browser | `thirdPartyErrorFilterIntegration` | Errors with no frame from our bundles: inline or injected scripts, third-party widgets. The build tags our chunks with `applicationKey` (`SENTRY_APPLICATION_KEY`) |
+| Browser | `noiseFilterIntegration` | Headless and bot runtimes (frames from `ext:`, `file://`, `pptr:`) and failed fetches to a host that is not ours |
+| Server / edge | `ignoreErrors` (`SERVER_IGNORE_ERRORS`) | Malformed multipart POSTs, unknown or malformed Server Action ids, Next's `Expected RSC response, got text/plain` |
+
+`Invalid Server Actions request.`, `Body exceeded … limit` and `URIError` are reported on purpose: they can be a real misconfiguration or a real user.
+
+### Adding a noise pattern
+
+1. Start from a real event: the exact value, and evidence that the cause is outside our code.
+2. Write an anchored, specific regex (`^…$`). Never a generic phrase such as `TypeError`, `undefined is not an object` or a bare `Failed to fetch`: `ignoreErrors` doesn't look at the stack, so it would hide our own bugs too.
+3. Browser goes in `CLIENT_IGNORE_ERRORS`, server and edge in `SERVER_IGNORE_ERRORS`, an extension or injected-script URL in `CLIENT_DENY_URLS`.
+4. Check it against the real value and against a similar message of ours that must still be reported.
+
+The browser reports a failed fetch only when its host is ours: the page's host, `NEXT_PUBLIC_DOMAIN`, `NEXT_PUBLIC_API_URL` or `NEXT_PUBLIC_MEDIA_URL`. If the browser calls another service of ours (Supabase, a second API), add its URL to `noiseFilterIntegration([...])` in `src/instrumentation-client.ts`, or its failures will be dropped as third-party.
 
 ## Git Hooks (Husky)
 
