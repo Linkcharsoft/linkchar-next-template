@@ -180,8 +180,8 @@ The template includes a complete, production-ready auth system:
 Sentry is fully integrated with environment-aware configuration:
 
 - **Development**: Disabled entirely
-- **Staging**: 100% trace sample rate, session replays enabled, user PII sent
-- **Production**: 10% trace sample rate, session replays at 10%, error replays at 100%
+- **Staging**: 100% trace sample rate, replays only for sessions with an error, user PII sent
+- **Production**: 10% trace sample rate, replays only for sessions with an error
 - **Ad-blocker bypass**: Tunnel route at `/monitoring`
 - **Source maps**: Automatically uploaded during build
 - **Privacy**: Text masking and media blocking in production replays

@@ -14,9 +14,6 @@ const values = {
   // Local: 0% | Staging: 100% | Prod: 10%
   traces: isDev ? 0 : (isStaging ? 1 : 0.1),
 
-  // Local: 0% | Staging: 100% | Prod: 10%
-  replaysSession: isDev ? 0 : (isStaging ? 1 : 0.1),
-
   // Local: 0% | Staging: 100% | Prod: 100%
   replaysError: isDev ? 0 : 1,
 
@@ -48,7 +45,8 @@ Sentry.init({
   tracesSampleRate: values.traces,
   debug: values.debug,
 
-  replaysSessionSampleRate: values.replaysSession,
+  // Only sessions with an error are recorded: every environment shares the plan's replay quota.
+  replaysSessionSampleRate: 0,
   replaysOnErrorSampleRate: values.replaysError,
 
   dataCollection: SENTRY_DATA_COLLECTION
