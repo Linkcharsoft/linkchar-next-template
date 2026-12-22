@@ -7,8 +7,8 @@ allowBuilds:
   sass: true
   sharp: true
   unrs-resolver: true
-peerDependencyRules:
-  allowedVersions:
-    eslint-plugin-import>eslint: '10'
-    eslint-plugin-jsx-a11y>eslint: '10'
-    eslint-plugin-react>eslint: '10'
+# These plugins run on ESLint 10 but still declare ^9; drop each line once its plugin declares 10.
+overrides:
+  'eslint-plugin-import>eslint:peer': ^9 || ^10
+  'eslint-plugin-jsx-a11y>eslint:peer': ^9 || ^10
+  'eslint-plugin-react>eslint:peer': ^9 || ^10
