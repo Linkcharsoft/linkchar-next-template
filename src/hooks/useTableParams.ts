@@ -55,9 +55,9 @@ type ExtractParamType<Param extends ParamConfig> =
   Param extends { isArray: true, type: 'number' } ? number[]
     // : Param extends { isArray: true, type: 'boolean' } ? boolean[]
     : Param extends { isArray: true, type: 'string' } ? string[]
-      : Param extends { type: 'number' } ? number
-        : Param extends { type: 'boolean' } ? boolean
-          : string | undefined
+    : Param extends { type: 'number' } ? number
+    : Param extends { type: 'boolean' } ? boolean
+    : string | undefined
 
 type ReturnedParams<Param extends ParamsMap> = {
   [ParamKey in keyof Param]: ExtractParamType<Param[ParamKey]>
