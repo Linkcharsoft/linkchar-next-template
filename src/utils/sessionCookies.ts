@@ -27,7 +27,7 @@ export async function setSessionCookies (target: CookieSetter, session: SessionT
     expires: refreshExpiration,
     maxAge
   })
-  target.set(LISTENER_COOKIE_NAME, Date.now().toString(), {
+  target.set(LISTENER_COOKIE_NAME, String(Date.now()), {
     ...SHARED_COOKIE_OPTIONS,
     httpOnly: false,
     expires: refreshExpiration,

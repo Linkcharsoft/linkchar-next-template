@@ -57,9 +57,9 @@ const ESLintConfig = [
     },
     plugins: {
       '@typescript-eslint': typescriptEslint,
-      // These four still call context/SourceCode APIs that ESLint 10 removed; @eslint/compat shims them back.
-      'jsx-a11y': fixupPluginRules(jsxA11y),
+      'jsx-a11y': jsxA11y,
       'react-hooks': reactHooks,
+      // These three still call context/SourceCode APIs that ESLint 10 removed; @eslint/compat shims them back.
       import: fixupPluginRules(importPlugin),
       '@next/next': nextPlugin,
       react: fixupPluginRules(react),
@@ -224,7 +224,7 @@ const ESLintConfig = [
       // Its "simple first" reordering breaks conditions where the typeof check narrows the rest.
       'unicorn/prefer-simple-condition-first': 'off',
       // Module-level types (Formik values, API responses) are the shape every skill generates.
-      'unicorn/prefer-smaller-scope': 'off',
+      'unicorn/prefer-smaller-scope': ['error', { checkTypeAliases: false }],
 
       // eslint-comments — every disable must justify its WHY
       '@eslint-community/eslint-comments/require-description': ['error', { ignore: [] }],
