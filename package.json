@@ -28,7 +28,7 @@
     "@sentry/nextjs": "11.27.0",
     "dayjs": "1.11.23",
     "formik": "2.4.9",
-    "framer-motion": "14.14.0",
+    "framer-motion": "15.0.3",
     "next": "16.5.2",
     "primeicons": "7.0.0",
     "primelocale": "2.9.0",
