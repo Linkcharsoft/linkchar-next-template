@@ -57,9 +57,9 @@ const ESLintConfig = [
     },
     plugins: {
       '@typescript-eslint': typescriptEslint,
-      // These four still call context/SourceCode APIs that ESLint 10 removed; @eslint/compat shims them back.
-      'jsx-a11y': fixupPluginRules(jsxA11y),
+      'jsx-a11y': jsxA11y,
       'react-hooks': reactHooks,
+      // These three still call context/SourceCode APIs that ESLint 10 removed; @eslint/compat shims them back.
       import: fixupPluginRules(importPlugin),
       '@next/next': nextPlugin,
       react: fixupPluginRules(react),
@@ -221,12 +221,10 @@ const ESLintConfig = [
       'unicorn/no-unnecessary-global-this': 'off',
       // Sentry.init / dotenv.config must run at module load.
       'unicorn/no-top-level-side-effects': 'off',
-      // Lazy singletons (storyblok.ts) assign a module-level cache from inside a getter.
-      'unicorn/no-top-level-assignment-in-function': 'off',
       // Its "simple first" reordering breaks conditions where the typeof check narrows the rest.
       'unicorn/prefer-simple-condition-first': 'off',
       // Module-level types (Formik values, API responses) are the shape every skill generates.
-      'unicorn/prefer-smaller-scope': 'off',
+      'unicorn/prefer-smaller-scope': ['error', { checkTypeAliases: false }],
 
       // eslint-comments — every disable must justify its WHY
       '@eslint-community/eslint-comments/require-description': ['error', { ignore: [] }],

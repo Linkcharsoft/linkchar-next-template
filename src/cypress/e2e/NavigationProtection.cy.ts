@@ -56,7 +56,7 @@ describe('Navigation Protection: Corrupt Cookies 🧹', () => {
   })
 
   it('Orphan listener cookie redirects and purges', () => {
-    cy.setCookie(LISTENER_COOKIE_NAME, Date.now().toString())
+    cy.setCookie(LISTENER_COOKIE_NAME, String(Date.now()))
 
     cy.visit('/dashboard', { failOnStatusCode: false })
 
@@ -77,7 +77,7 @@ describe('Navigation Protection: Corrupt Cookies 🧹', () => {
 
   it('Corrupt session value with valid pair redirects and purges', () => {
     cy.setCookie(SESSION_COOKIE_NAME, 'not-a-real-encrypted-payload')
-    cy.setCookie(LISTENER_COOKIE_NAME, Date.now().toString())
+    cy.setCookie(LISTENER_COOKIE_NAME, String(Date.now()))
 
     cy.visit('/dashboard', { failOnStatusCode: false })
 

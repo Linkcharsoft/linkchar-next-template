@@ -29,13 +29,14 @@ Sentry.init({
   enabled: values.enabled,
 
   // Session Replay is added lazily below to keep its chunk off the critical bundle
-  integrations: [
-    // Drops errors with no frame from our bundles: extensions, injected and inline scripts, WebViews.
+  integrations: defaults => [
+    // Drops errors with no frame from our bundles. Goes first: a default integration rewrites the URLs it compares.
     Sentry.thirdPartyErrorFilterIntegration({
       filterKeys: [SENTRY_APPLICATION_KEY],
       behaviour: 'drop-error-if-exclusively-contains-third-party-frames',
       ignoreSentryInternalFrames: true
     }),
+    ...defaults,
     noiseFilterIntegration([DOMAIN, API_URL, MEDIA_URL])
   ],
 
