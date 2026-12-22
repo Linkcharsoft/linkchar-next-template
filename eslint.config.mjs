@@ -221,8 +221,6 @@ const ESLintConfig = [
       'unicorn/no-unnecessary-global-this': 'off',
       // Sentry.init / dotenv.config must run at module load.
       'unicorn/no-top-level-side-effects': 'off',
-      // Lazy singletons (storyblok.ts) assign a module-level cache from inside a getter.
-      'unicorn/no-top-level-assignment-in-function': 'off',
       // Its "simple first" reordering breaks conditions where the typeof check narrows the rest.
       'unicorn/prefer-simple-condition-first': 'off',
       // Module-level types (Formik values, API responses) are the shape every skill generates.
