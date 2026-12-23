@@ -1,6 +1,7 @@
 'use client'
 import './EmailValidationPage.sass'
 import Link from 'next/link'
+import { useState } from 'react'
 import { useIsClient } from 'usehooks-ts'
 import { resendEmailConfirmation } from '@/api/auth'
 import GmailIcon from '@/assets/icons/GmailIcon'
@@ -21,6 +22,7 @@ const EmailValidationPage = ({ email }: Props) => {
   const closeModal = useModalStore((s) => s.closeModal)
   const setNotification = useModalStore((s) => s.setNotification)
   const isClient = useIsClient()
+  const [isSending, setIsSending] = useState<boolean>(false)
   const {
     timer,
     startTimer,
@@ -39,6 +41,7 @@ const EmailValidationPage = ({ email }: Props) => {
       title: 'Resending email',
       content: 'Please wait...'
     })
+    setIsSending(true)
 
     try {
       const { ok } = await resendEmailConfirmation({ email })
@@ -66,6 +69,7 @@ const EmailValidationPage = ({ email }: Props) => {
       captureError('resend-email-confirmation', error)
     } finally {
       closeModal('loadingModal')
+      setIsSending(false)
     }
   }
 
@@ -123,7 +127,7 @@ const EmailValidationPage = ({ email }: Props) => {
               variant='transparent'
               className='!text-semibold-16 w-full'
               onClick={handleResendEmail}
-              disabled={timerIsRunning}
+              disabled={isSending || timerIsRunning}
               type='submit'
             >
               {timerIsRunning ? `Wait ${timer}s to resend` : 'Click here to send again'}

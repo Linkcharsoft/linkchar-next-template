@@ -10,7 +10,6 @@ import GmailIcon from '@/assets/icons/GmailIcon'
 import OutlookIcon from '@/assets/icons/OutlookIcon'
 import CustomButton from '@/components/CustomButton/CustomButton'
 import usePersistentTimer from '@/hooks/usePersistentTimer'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import useUserStore from '@/stores/userStore'
 import { captureError } from '@/utils/captureError'
@@ -43,55 +42,6 @@ const ChangePasswordPage = () => {
     const timeout = setTimeout(() => setUserMissing(true), 3000)
     return () => clearTimeout(timeout)
   }, [user])
-
-
-  const handleGetEmail = async () => {
-    if (!user) return
-
-    openModal('loadingModal', {
-      title: 'Sending email',
-      content: 'Please wait...'
-    })
-    setButtonDisabled(true)
-
-    try {
-      const { ok } = await passwordRecoveryChange({
-        request_type: 'change',
-        email: user.email
-      })
-
-      if (ok) {
-        setNotification({
-          severity: 'success',
-          summary: 'Email sent! Please check your inbox'
-        })
-
-        setShowEmails(true)
-        startTimer()
-      } else {
-        setNotification({
-          severity: 'error',
-          summary: 'Error sending email, please try again later',
-          life: 5000
-        })
-      }
-    } catch (error) {
-      setNotification({
-        severity: 'error',
-        summary: 'Error sending email, please try again later',
-        life: 5000
-      })
-      captureError('password-recovery-change', error)
-    } finally {
-      closeModal('loadingModal')
-      setButtonDisabled(false)
-    }
-  }
-
-
-  usePressKey('Enter', () => {
-    if(!buttonDisabled) handleGetEmail()
-  })
 
 
   if (!isClient) return null
@@ -131,6 +81,47 @@ const ChangePasswordPage = () => {
         </section>
       </main>
     )
+  }
+
+  const handleGetEmail = async () => {
+    openModal('loadingModal', {
+      title: 'Sending email',
+      content: 'Please wait...'
+    })
+    setButtonDisabled(true)
+
+    try {
+      const { ok } = await passwordRecoveryChange({
+        request_type: 'change',
+        email: user.email
+      })
+
+      if (ok) {
+        setNotification({
+          severity: 'success',
+          summary: 'Email sent! Please check your inbox'
+        })
+
+        setShowEmails(true)
+        startTimer()
+      } else {
+        setNotification({
+          severity: 'error',
+          summary: 'Error sending email, please try again later',
+          life: 5000
+        })
+      }
+    } catch (error) {
+      setNotification({
+        severity: 'error',
+        summary: 'Error sending email, please try again later',
+        life: 5000
+      })
+      captureError('password-recovery-change', error)
+    } finally {
+      closeModal('loadingModal')
+      setButtonDisabled(false)
+    }
   }
 
   return (

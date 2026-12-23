@@ -14,7 +14,6 @@ import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
 import usePersistentTimer from '@/hooks/usePersistentTimer'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import { captureError } from '@/utils/captureError'
 
@@ -122,13 +121,6 @@ const SignupConfirmationPage = ({ token }: Props) => {
       } finally {
         closeModal('loadingModal')
       }
-    }
-  })
-
-
-  usePressKey('Enter', () => {
-    if(tokenStatus === 'invalid') {
-      invalidTokenFormik.handleSubmit()
     }
   })
 

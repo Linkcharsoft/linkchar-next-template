@@ -12,7 +12,6 @@ import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
 import InputError from '@/components/inputs/InputError/InputError'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import { captureError } from '@/utils/captureError'
 
@@ -109,11 +108,6 @@ const LoginPage = () => {
         closeModal('loadingModal')
       }
     }
-  })
-
-
-  usePressKey('Enter', () => {
-    loginFormik.handleSubmit()
   })
 
 

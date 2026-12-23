@@ -11,7 +11,6 @@ import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
 import PasswordValidation from '@/components/PasswordValidator/PasswordValidator'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import useUserStore from '@/stores/userStore'
 import { captureError } from '@/utils/captureError'
@@ -176,13 +175,6 @@ const ChangePasswordConfirmationPage = ({ token }: Props) => {
       } finally {
         closeModal('loadingModal')
       }
-    }
-  })
-
-
-  usePressKey('Enter', () => {
-    if (tokenStatus === 'valid') {
-      changeConfirmationFormik.handleSubmit()
     }
   })
 

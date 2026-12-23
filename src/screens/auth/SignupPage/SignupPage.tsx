@@ -13,7 +13,6 @@ import InputContainer from '@/components/inputs/InputContainer/InputContainer'
 import InputError from '@/components/inputs/InputError/InputError'
 import PasswordValidation from '@/components/PasswordValidator/PasswordValidator'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import { captureError } from '@/utils/captureError'
 import validatePassword from '@/utils/validatePassword'
@@ -104,11 +103,6 @@ const SignupPage = () => {
   })
 
 
-  usePressKey('Enter', () => {
-    signupFormik.handleSubmit()
-  })
-
-
   if (!isClient) return null
 
   return (
@@ -180,10 +174,6 @@ const SignupPage = () => {
         <div className="flex w-full flex-col gap-4">
           <CustomButton
             className="w-full"
-            onClick={e => {
-              e.preventDefault()
-              signupFormik.handleSubmit()
-            }}
             type="submit"
             disabled={signupFormik.isSubmitting}
             aria-disabled={signupFormik.isSubmitting}

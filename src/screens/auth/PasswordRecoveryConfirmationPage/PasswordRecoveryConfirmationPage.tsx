@@ -11,7 +11,6 @@ import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
 import PasswordValidation from '@/components/PasswordValidator/PasswordValidator'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
-import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
 import { captureError } from '@/utils/captureError'
 import validatePassword from '@/utils/validatePassword'
@@ -145,13 +144,6 @@ const PasswordRecoveryConfirmationPage = ({ token, email }: Props) => {
       } finally {
         closeModal('loadingModal')
       }
-    }
-  })
-
-
-  usePressKey('Enter', () => {
-    if (tokenStatus === 'valid') {
-      recoveryConfirmationFormik.handleSubmit()
     }
   })
 
