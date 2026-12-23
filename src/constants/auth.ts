@@ -35,5 +35,7 @@ export const AUTH_INPUT_ERRORS = {
 }
 
 export const AUTH_EMAIL_SUBJECTS = {
-  'verify-email': 'Confirma tu e-mail en Django Base'
+  'verify-email': 'Confirma tu e-mail en Django Base',
+  'password-recovery': 'Mail reseteo de contraseña',
+  'change-password': 'Mail cambio de contraseña'
 }

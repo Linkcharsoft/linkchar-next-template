@@ -63,10 +63,12 @@ describe('Password Recovery: Navigation 🔗', () => {
     cy.url().should('equal', `${baseURL}/login`)
 
     const email = Cypress.expose('AUTH_DEFAULT_USER')
-    cy.visit(`/password-recovery/confirmation/${email.replace('@', '')}`)
+    cy.visit(`/password-recovery/confirmation/${randomCode}/${email.replace('@', '')}`)
     cy.url().should('equal', `${baseURL}/login`)
-    cy.visit(`/password-recovery/confirmation/${email}`)
-    cy.url().should('include', `${baseURL}/password-recovery/confirmation`)
+    cy.visit(`/password-recovery/confirmation/${randomCode}/${email}`)
+    cy.url().should('equal', `${baseURL}/password-recovery/confirmation/${randomCode}/${email}`)
+
+    cy.visit('/password-recovery')
   })
 
   it('Login', () => {
@@ -111,7 +113,7 @@ describe('Password Recovery: Success ✅', () => {
 
     const inboxId = Cypress.expose('INBOX_ID')
     cy.getLastestEmail(inboxId).then((email) => {
-      const code = extractValidationCodeFromEmail(email)
+      const code = extractValidationCodeFromEmail(email, 'password-recovery')
 
       cy.wrap(code).should('exist')
       Cypress.expose('PASSWORD_RECOVERY_CODE', code)
@@ -123,30 +125,39 @@ describe('Password Recovery: Success ✅', () => {
 
     const code = Cypress.expose('PASSWORD_RECOVERY_CODE')
     cy.wrap(code).should('exist')
-    cy.visit(`/password-recovery/confirmation/${code.slice(0, - 1)}`)
+    cy.visit(`/password-recovery/confirmation/${code.slice(0, - 1)}/${Cypress.expose('EMAIL_ADDRESS')}`)
 
-    cy.wait('@validate-token').its('response.statusCode').should('eq', 404)
+    cy.wait('@validate-token').its('response.statusCode').should('eq', 400)
     cy.get('.pi-exclamation-triangle').should('exist')
   })
 
   it('Correct code ✅', () => {
     cy.intercept('POST', '/api/auth/password/recovery/check-token/').as('validate-token')
-    cy.intercept('POST', '/api/auth/password/recovery/confirm/').as('change-password')
 
     const code = Cypress.expose('PASSWORD_RECOVERY_CODE')
     cy.wrap(code).should('exist')
-    cy.visit(`/password-recovery/confirmation/${code}`)
+    cy.visit(`/recuperar-contrasena/confirmar/${code}/${Cypress.expose('EMAIL_ADDRESS')}/`)
+    cy.url().should('equal', `${baseURL}/password-recovery/confirmation/${code}/${Cypress.expose('EMAIL_ADDRESS')}`)
 
     cy.wait('@validate-token').its('response.statusCode').should('eq', 200)
-    cy.get('.pi-check-circle').should('exist')
+    cy.get('.pi-exclamation-triangle').should('not.exist')
+    cy.get('input[name="password"]').should('be.visible')
+  })
+})
 
+describe('Password Recovery: New password 🔑', () => {
+  beforeEach(() => {
     cy.get('input[name="password"]').as('password-input').clear()
     cy.get('button[type="submit"]').as('submit-button')
+  })
 
-    checkPasswordErrors({
-      inputAlias: '@password-input',
-      submitAlias: '@submit-button'
-    })
+  checkPasswordErrors({
+    inputAlias: '@password-input',
+    submitAlias: '@submit-button'
+  })
+
+  it('Good password', () => {
+    cy.intercept('POST', '/api/auth/password/recovery/confirm/').as('change-password')
 
     cy.get('@password-input').type(Cypress.expose('AUTH_DEFAULT_PASSWORD'))
     cy.get('@submit-button').click()
@@ -156,8 +167,11 @@ describe('Password Recovery: Success ✅', () => {
     })
 
     cy.wait('@change-password').its('response.statusCode').should('eq', 200)
+    cy.url().should('equal', `${baseURL}/login`)
   })
+})
 
+describe('Password Recovery: Log in with the new password 🔓', () => {
   it('Test password', () => {
     const emailAddress = Cypress.expose('EMAIL_ADDRESS')
     cy.wrap(emailAddress).should('exist')
