@@ -76,7 +76,7 @@ src/
 - `src/app/**/page.tsx` files are **thin wrappers**: they only export metadata and render a Screen component.
 - All page logic and UI lives in `src/screens/` components.
 - Route protection is defined in `src/proxy.ts`:
-  - `AUTH_PATHS`: routes for unauthenticated users only (login, signup, password recovery).
+  - `AUTH_PATHS`: routes for unauthenticated users only (login, signup, password recovery). Exception: the links from our emails (`EMAIL_LINK_REGEX`) open with or without a session.
   - `PUBLIC_PATHS`: routes accessible to everyone (must be added explicitly).
   - Anything else is protected and redirects to `/login` without a valid session.
   - `SENTRY_TUNNEL_PATH` (`/monitoring`) is exempted in `shouldBypassProxy` and must stay in sync with `tunnelRoute` in `next.config.ts` — without the exemption, error reporting from logged-out users silently dies (envelopes get 307'd to `/login`).
