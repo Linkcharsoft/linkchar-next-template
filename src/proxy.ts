@@ -100,9 +100,17 @@ const shouldBypassProxy = (pathname: string): boolean =>
   PUBLIC_PATH_PREFIXES.some(prefix => pathname.startsWith(prefix))
 
 // Only same-site relative paths, never an auth page (would bounce forever) — anything else falls back to home.
-const safeNextPath = (value: string | null): string | null => {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) return null
-  return isAuthPath(value.split('?', 1)[0]) ? null : value
+const safeNextPath = (value: string | null, base: string): string | null => {
+  if (!value?.startsWith('/')) return null
+
+  try {
+    const url = new URL(value, base)
+    // Dot segments can collapse into a leading `//`, which a browser reads as another host.
+    if (url.origin !== new URL(base).origin || url.pathname.startsWith('//')) return null
+    return isAuthPath(decodeURIComponent(url.pathname)) ? null : `${url.pathname}${url.search}${url.hash}`
+  } catch {
+    return null
+  }
 }
 
 // Redirect to /login remembering where the user was going; optionally purging the session cookies on the way out.
@@ -188,7 +196,7 @@ export async function proxy (req: NextRequest) {
   if (resolved.kill) return redirectToLogin(req, true)
 
   // ✅ Authenticated: auth-flow paths bounce to where the user was going (or home), protected routes proceed
-  const nextPath = safeNextPath(req.nextUrl.searchParams.get('next'))
+  const nextPath = safeNextPath(req.nextUrl.searchParams.get('next'), req.url)
   const response = isAuthFlow
     ? NextResponse.redirect(new URL(nextPath ?? AUTHENTICATED_HOME_PATH, req.url))
     : NextResponse.next()
