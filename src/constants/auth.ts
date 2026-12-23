@@ -25,6 +25,7 @@ export const AUTH_INPUT_ERRORS = {
   required: 'Required',
   'invalid-email': 'Enter a valid email address',
   'invalid-email-or-password': 'Invalid email or password',
+  'too-many-attempts': 'Too many attempts, please wait a moment and try again',
   'verify-email': 'Email not verified',
   'password-length': 'Minimum of 8 characters',
   'password-numeric': 'Cannot be entirely numeric',

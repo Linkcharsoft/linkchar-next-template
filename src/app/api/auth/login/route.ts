@@ -42,7 +42,7 @@ export async function POST (req: NextRequest) {
         return NextResponse.json({
           message: AUTH_ERRORS['session-invalid']
         }, {
-          status: 400
+          status: 502
         })
       }
 

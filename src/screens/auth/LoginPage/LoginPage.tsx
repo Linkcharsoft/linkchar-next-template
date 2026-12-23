@@ -4,11 +4,13 @@ import { useFormik } from 'formik'
 import { useRouter } from 'next/navigation'
 import { InputText } from 'primereact/inputtext'
 import { Password } from 'primereact/password'
+import { useState } from 'react'
 import { useIsClient } from 'usehooks-ts'
 import * as Yup from 'yup'
 import { resendEmailConfirmation } from '@/api/auth'
 import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
+import InputError from '@/components/inputs/InputError/InputError'
 import { AUTH_INPUT_ERRORS } from '@/constants/auth'
 import usePressKey from '@/hooks/usePressKey'
 import useModalStore from '@/stores/modalStore'
@@ -20,6 +22,8 @@ type LoginFormikType = {
   password: string
 }
 
+const REJECTED_CREDENTIALS_STATUSES = new Set([400, 401])
+
 
 const LoginPage = () => {
   const openModal = useModalStore((s) => s.openModal)
@@ -27,6 +31,7 @@ const LoginPage = () => {
   const setNotification = useModalStore((s) => s.setNotification)
   const isClient = useIsClient()
   const router = useRouter()
+  const [generalError, setGeneralError] = useState<string>()
 
 
   const loginFormik = useFormik<LoginFormikType>({
@@ -40,6 +45,7 @@ const LoginPage = () => {
     }),
     validateOnChange: false,
     onSubmit: async (values, { setErrors }) => {
+      setGeneralError(undefined)
       openModal('loadingModal', {
         title: 'Logging in',
         content: 'Please wait...'
@@ -64,6 +70,12 @@ const LoginPage = () => {
           })
 
           // Redirect is driven by the auth polling; keep the loading modal open until it lands.
+          return
+        }
+
+        if (!REJECTED_CREDENTIALS_STATUSES.has(response.status)) {
+          setGeneralError(AUTH_INPUT_ERRORS[response.status === 429 ? 'too-many-attempts' : 'general'])
+          closeModal('loadingModal')
           return
         }
 
@@ -92,10 +104,7 @@ const LoginPage = () => {
 
         closeModal('loadingModal')
       } catch (error) {
-        setErrors({
-          email: AUTH_INPUT_ERRORS.general,
-          password: AUTH_INPUT_ERRORS.general
-        })
+        setGeneralError(AUTH_INPUT_ERRORS.general)
         captureError('login-submit', error)
         closeModal('loadingModal')
       }
@@ -168,6 +177,8 @@ const LoginPage = () => {
               aria-disabled={loginFormik.isSubmitting}
             />
           </InputContainer>
+
+          <InputError message={generalError} />
         </div>
 
         <div className="flex w-full flex-col gap-4">
