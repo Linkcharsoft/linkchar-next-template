@@ -171,7 +171,7 @@ The template includes a complete, production-ready auth system:
 2. **Token Refresh**: On 401 responses, `customFetch` automatically refreshes the access token via `/api/auth/refresh`. The user is logged out only when the backend rejects the refresh token (400, 401 or 403); a 429, a 5xx or a network error keeps the session and the caller gets `ok: false`.
 3. **Multi-tab Sync**: A non-httpOnly listener cookie (`linkchar-listener`) is polled every 2 seconds to detect auth changes across browser tabs. When it changes, the app asks the server whether the current page now redirects: if it does, the document reloads in full; otherwise `router.refresh()` updates it in place, keeping what the user typed.
 4. **Route Protection**: Middleware (`src/proxy.ts`) enforces access control:
-   - **Auth routes** (`/login`, `/signup`, etc.) — redirect authenticated users to `/dashboard`
+   - **Auth routes** (`/login`, `/signup`, etc.) — redirect authenticated users to `/dashboard`. Exception: the email links that verify an address or recover a password work with or without a session; recovering a password logs out whoever was logged in
    - **Protected routes** (`/dashboard`, etc.) — redirect unauthenticated users to `/login`
    - **Public routes** (`/`, `/sentry-example-page`) — accessible to everyone
 5. **Email links**: The backend's emails link to Spanish paths (`/registro/validar-email/…`, `/recuperar-contrasena/confirmar/…`, `/cambiar-contrasena/confirmar/…`). `redirects` in `next.config.ts` maps them to the routes above; update it if you rename those routes.
