@@ -18,7 +18,8 @@ import validatePassword from '@/utils/validatePassword'
 
 type Props = {
   token: string,
-  email: string
+  email: string,
+  hasSession: boolean
 }
 
 type RecoveryPasswordConfirmationFormikType = {
@@ -27,7 +28,7 @@ type RecoveryPasswordConfirmationFormikType = {
 type TokenStatusType = 'loading' | 'valid' | 'invalid'
 
 
-const PasswordRecoveryConfirmationPage = ({ token, email }: Props) => {
+const PasswordRecoveryConfirmationPage = ({ token, email, hasSession }: Props) => {
   const openModal = useModalStore((s) => s.openModal)
   const closeModal = useModalStore((s) => s.closeModal)
   const setNotification = useModalStore((s) => s.setNotification)
@@ -120,6 +121,15 @@ const PasswordRecoveryConfirmationPage = ({ token, email }: Props) => {
         })
 
         if (ok) {
+          // The link may belong to another account, so whoever was logged in here has to log in again.
+          if (hasSession) {
+            try {
+              await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' })
+            } catch (logoutError) {
+              captureError('logout-after-password-recovery', logoutError)
+            }
+          }
+
           setNotification({
             severity: 'success',
             summary: 'Password changed successfully!',

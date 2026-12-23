@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import SignupConfirmationPage from '@/screens/auth/SignupConfirmationPage/SignupConfirmationPage'
+import { getServerSession } from '@/utils/auth'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -15,8 +16,10 @@ const Page = async ({ params }: Props) => {
 
   if(!token) redirect('/login')
 
+  const session = await getServerSession()
+
   return (
-    <SignupConfirmationPage token={decodeURIComponent(token)} />
+    <SignupConfirmationPage token={decodeURIComponent(token)} hasSession={Boolean(session)} />
   )
 }
 

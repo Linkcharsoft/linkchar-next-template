@@ -18,6 +18,9 @@ const AUTH_PATHS = new Set([
 ])
 const AUTH_PATH_PREFIXES = [...AUTH_PATHS].map(p => `${p}/`)
 
+// Links from our emails: they carry their own token, so they work with or without a session.
+const EMAIL_LINK_REGEX = /^\/(?:signup\/confirmation\/[^/]+|password-recovery\/confirmation\/[^/]+\/[^/]+)$/
+
 const PUBLIC_PATHS = new Set([
   '/',
   '/sentry-example-page' // Delete
@@ -125,6 +128,15 @@ function redirectToLogin (req: NextRequest, shouldClearCookies = false): NextRes
   return response
 }
 
+// Drops a dead session. An email link still opens, as it would for a guest; anything else goes to /login.
+function endSession (req: NextRequest): NextResponse {
+  if (!EMAIL_LINK_REGEX.test(req.nextUrl.pathname)) return redirectToLogin(req, true)
+
+  const response = NextResponse.next()
+  clearSessionCookies(response.cookies)
+  return response
+}
+
 // Result of the proactive-refresh phase: either keep going with an (optionally
 // refreshed) session, or signal the caller to kill the session and redirect.
 type ResolvedSessionType =
@@ -166,7 +178,7 @@ export async function proxy (req: NextRequest) {
 
   // 🔄 If only one of the two auth cookies exists, the pair is corrupt — purge both.
   // Boolean(a) !== Boolean(b) is XOR: true iff exactly one cookie is present.
-  if (Boolean(authCookie) !== Boolean(listenerCookie)) return redirectToLogin(req, true)
+  if (Boolean(authCookie) !== Boolean(listenerCookie)) return endSession(req)
 
   // 🔄 No session at all
   if (!authCookie) {
@@ -194,11 +206,11 @@ export async function proxy (req: NextRequest) {
 
   // ♻️ Proactive refresh — keeps access token alive ahead of expiry
   const resolved = await resolveActiveSession(session)
-  if (resolved.kill) return redirectToLogin(req, true)
+  if (resolved.kill) return endSession(req)
 
-  // ✅ Authenticated: auth-flow paths bounce to where the user was going (or home), protected routes proceed
+  // ✅ Authenticated: auth-flow paths bounce to where the user was going (or home), protected routes and email links proceed
   const nextPath = safeNextPath(req.nextUrl.searchParams.get('next'), req.url)
-  const response = isAuthFlow
+  const response = isAuthFlow && !EMAIL_LINK_REGEX.test(pathname)
     ? NextResponse.redirect(new URL(nextPath ?? AUTHENTICATED_HOME_PATH, req.url))
     : NextResponse.next()
   if (resolved.refreshed) await setSessionCookies(response.cookies, resolved.session)

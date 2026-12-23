@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
 import PasswordRecoveryConfirmationPage from '@/screens/auth/PasswordRecoveryConfirmationPage/PasswordRecoveryConfirmationPage'
+import { getServerSession } from '@/utils/auth'
 import isValidEmail from '@/utils/isValidEmail'
 import type { Metadata } from 'next'
 
@@ -20,8 +21,14 @@ const Page = async ({ params }: Props) => {
   const decodedEmail = decodeURIComponent(email)
   if(!token || !email || !isValidEmail(decodedEmail)) redirect('/login')
 
+  const session = await getServerSession()
+
   return (
-    <PasswordRecoveryConfirmationPage token={decodeURIComponent(token)} email={decodedEmail} />
+    <PasswordRecoveryConfirmationPage
+      token={decodeURIComponent(token)}
+      email={decodedEmail}
+      hasSession={Boolean(session)}
+    />
   )
 }
 

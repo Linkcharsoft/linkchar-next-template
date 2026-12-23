@@ -12,7 +12,7 @@ import GmailIcon from '@/assets/icons/GmailIcon'
 import OutlookIcon from '@/assets/icons/OutlookIcon'
 import CustomButton from '@/components/CustomButton/CustomButton'
 import InputContainer from '@/components/inputs/InputContainer/InputContainer'
-import { AUTH_INPUT_ERRORS } from '@/constants/auth'
+import { AUTH_INPUT_ERRORS, AUTHENTICATED_HOME_PATH } from '@/constants/auth'
 import usePersistentTimer from '@/hooks/usePersistentTimer'
 import useModalStore from '@/stores/modalStore'
 import { captureError } from '@/utils/captureError'
@@ -20,6 +20,7 @@ import { captureError } from '@/utils/captureError'
 
 type Props = {
   token: string
+  hasSession: boolean
 }
 
 type SignupConfirmationFormikType = {
@@ -28,7 +29,7 @@ type SignupConfirmationFormikType = {
 type TokenStatusType = 'loading' | 'valid' | 'invalid'
 
 
-const SignupConfirmationPage = ({ token }: Props) => {
+const SignupConfirmationPage = ({ token, hasSession }: Props) => {
   const openModal = useModalStore((s) => s.openModal)
   const closeModal = useModalStore((s) => s.closeModal)
   const setNotification = useModalStore((s) => s.setNotification)
@@ -211,6 +212,17 @@ const SignupConfirmationPage = ({ token }: Props) => {
             >
               {timerIsRunning ? `Wait ${timer}s to resend` : 'Resend email'}
             </CustomButton>
+
+            {hasSession && (
+              <CustomButton
+                variant='transparent'
+                className="w-full"
+                href={AUTHENTICATED_HOME_PATH}
+                replace
+              >
+                Go to dashboard
+              </CustomButton>
+            )}
           </>
         )}
 
@@ -224,10 +236,10 @@ const SignupConfirmationPage = ({ token }: Props) => {
 
             <CustomButton
               className="w-full"
-              href='/login'
+              href={hasSession ? AUTHENTICATED_HOME_PATH : '/login'}
               replace
             >
-              Go to log in
+              {hasSession ? 'Go to dashboard' : 'Go to log in'}
             </CustomButton>
           </>
         )}
