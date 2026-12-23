@@ -110,6 +110,27 @@ const nextConfig: NextConfig = {
     remotePatterns: []
   },
 
+  // The backend's emails link to these Spanish paths. Not permanent, so a project can still rename its routes.
+  async redirects () {
+    return [
+      {
+        source: '/registro/validar-email/:key',
+        destination: '/signup/confirmation/:key',
+        permanent: false
+      },
+      {
+        source: '/recuperar-contrasena/confirmar/:token/:email',
+        destination: '/password-recovery/confirmation/:token/:email',
+        permanent: false
+      },
+      {
+        source: '/cambiar-contrasena/confirmar/:token/:email',
+        destination: '/change-password/confirmation/:token',
+        permanent: false
+      }
+    ]
+  },
+
   async headers () {
     return [
       {
