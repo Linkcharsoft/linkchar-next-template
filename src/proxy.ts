@@ -3,6 +3,7 @@ import { AUTH_ERRORS, AUTHENTICATED_HOME_PATH, SESSION_COOKIE_NAME, LISTENER_COO
 import { API_URL } from '@/constants/env'
 import { captureError, captureInfo } from '@/utils/captureError'
 import { decryptSession } from '@/utils/crypto'
+import isRefreshRejected from '@/utils/isRefreshRejected'
 import { clearSessionCookies, setSessionCookies } from '@/utils/sessionCookies'
 import type { SessionType } from '@/types/auth'
 import type { NextRequest } from 'next/server'
@@ -46,7 +47,7 @@ const pruneRefreshCache = () => {
   }
 }
 
-// Resolves null when the backend rejects the refresh token; throws when the backend is unreachable or 5xx.
+// Resolves null when the backend rejects the refresh token; throws on any temporary failure, which is never cached.
 async function refreshAccessToken (session: SessionType): Promise<SessionType | null> {
   pruneRefreshCache()
 
@@ -64,11 +65,11 @@ async function refreshAccessToken (session: SessionType): Promise<SessionType | 
       cache: 'no-store'
     })
 
-    if (res.status >= 500) throw new Error(`Refresh endpoint unavailable (${res.status})`)
-    if (!res.ok) return null
+    if (isRefreshRejected(res.status)) return null
+    if (!res.ok) throw new Error(`Refresh endpoint unavailable (${res.status})`)
 
     const data = await res.json()
-    if (!data.access || !data.access_expiration) return null
+    if (!data.access || !data.access_expiration) throw new Error('Refresh endpoint returned no access token')
 
     return {
       ...session,
@@ -145,7 +146,7 @@ async function resolveActiveSession (session: SessionType): Promise<ResolvedSess
       return { kill: false, session: refreshed, refreshed: true }
     }
   } catch (error) {
-    // Backend down or network error: keep the current (still valid) session instead of logging the user out.
+    // Backend down, rate limited or network error: keep the session instead of logging the user out.
     captureError('proxy-refresh-unavailable', error, 'warning')
   }
 

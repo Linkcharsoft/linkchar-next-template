@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server'
 import { refreshToken } from '@/api/auth'
 import { AUTH_ERRORS } from '@/constants/auth'
 import { getServerSession } from '@/utils/auth'
+import { captureError } from '@/utils/captureError'
+import isRefreshRejected from '@/utils/isRefreshRejected'
 import { setSessionCookies } from '@/utils/sessionCookies'
 import { isValidOrigin } from '@/utils/validateOrigin'
 import type { SessionType } from '@/types/auth'
@@ -28,7 +30,7 @@ export async function POST (req: NextRequest) {
       refresh: session.refresh
     })
 
-    if(response.ok) {
+    if(response.ok && response.data.access && response.data.access_expiration) {
       const updatedSession: SessionType = {
         ...session,
         access: response.data.access,
@@ -47,12 +49,25 @@ export async function POST (req: NextRequest) {
         status: 200
       })
     }
-    throw new Error(AUTH_ERRORS['refresh-token'])
-  } catch (error) {
-    const message = error instanceof Error ? error.message : AUTH_ERRORS['refresh-token']
+
+    const { status } = response.response
+    if (isRefreshRejected(status)) {
+      return NextResponse.json(
+        { message: AUTH_ERRORS['refresh-token'] },
+        { status: 401 }
+      )
+    }
+
+    // 401 is reserved for a dead session: customFetch logs the user out on it.
     return NextResponse.json(
-      { message },
-      { status: 401 }
+      { message: AUTH_ERRORS['refresh-unavailable'] },
+      { status: response.ok ? 502 : status }
+    )
+  } catch (error) {
+    captureError('refresh-route', error)
+    return NextResponse.json(
+      { message: AUTH_ERRORS['refresh-unavailable'] },
+      { status: 502 }
     )
   }
 }

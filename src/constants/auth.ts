@@ -14,6 +14,7 @@ export const AUTH_ERRORS = {
   'session-general': 'Failed to get session',
   'user-not-found': 'User not found',
   'refresh-token': 'Error refreshing token',
+  'refresh-unavailable': 'Could not refresh the session right now',
   'no-refresh-token': 'No access token returned from refresh',
   'login': 'Login failed',
   'logout': 'Logout failed'

@@ -1,6 +1,6 @@
 import { AUTH_ERRORS } from '@/constants/auth'
 import { API_URL } from '@/constants/env'
-import { captureError } from '@/utils/captureError'
+import { captureError, captureInfo } from '@/utils/captureError'
 
 
 type CustomFetchType = {
@@ -70,7 +70,8 @@ const parseResponseData = async <T extends object>(response: Response): Promise<
 
 /**
  * `fetch` wrapper: URL construction, token injection, client-side 401 refresh + retry,
- * forced logout on refresh failure. Server-side 401s are returned as-is (proxy handles refresh).
+ * forced logout when the refresh token is rejected. A temporary refresh failure keeps the session
+ * and returns the original 401 (`ok: false`). Server-side 401s are returned as-is (proxy handles refresh).
  *
  * @example
  * const { data, ok } = await customFetch<{ name: string }>({
@@ -115,10 +116,14 @@ export const customFetch = async <T extends object>({
     _retryCount < MAX_RETRIES &&
     globalThis.window !== undefined
   ) {
+    let newAccessToken: string | null | undefined
     try {
-      const newAccessToken = await handleRefreshToken()
-      if (!newAccessToken) throw new Error(AUTH_ERRORS['no-refresh-token'])
+      newAccessToken = await handleRefreshToken()
+    } catch (error) {
+      captureError('refresh-unavailable', error, 'warning')
+    }
 
+    if (newAccessToken) {
       return await customFetch<T>({
         path,
         token: newAccessToken,
@@ -130,10 +135,9 @@ export const customFetch = async <T extends object>({
         next,
         _retryCount: _retryCount + 1
       })
-    } catch (error) {
-      captureError('refresh-retry', error)
-      await handleUnauthorizedLogout()
     }
+
+    if (newAccessToken === null) await handleUnauthorizedLogout()
   }
 
   const data = await parseResponseData<T>(response)
@@ -146,12 +150,18 @@ export const customFetch = async <T extends object>({
   }
 }
 
-const handleRefreshToken = async (): Promise<string | undefined> => {
+// Resolves null when the session is over; throws when the refresh failed for a temporary reason.
+const handleRefreshToken = async (): Promise<string | null> => {
   const res = await fetch('/api/auth/refresh', {
     method: 'POST',
     credentials: 'include',
     cache: 'no-store'
   })
+
+  if (res.status === 401) {
+    captureInfo('refresh-token', AUTH_ERRORS['refresh-token'])
+    return null
+  }
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
@@ -159,7 +169,7 @@ const handleRefreshToken = async (): Promise<string | undefined> => {
   }
 
   const data = await res.json()
-  if (!data.token) throw new Error(`${AUTH_ERRORS['refresh-token']}: No token in response`)
+  if (!data.token) throw new Error(AUTH_ERRORS['no-refresh-token'])
 
   return data.token
 }
