@@ -133,7 +133,6 @@ const SignupPage = () => {
               onChange={signupFormik.handleChange}
               invalid={Boolean(signupFormik.errors.email)}
               autoComplete="email"
-              keyfilter='email'
               disabled={signupFormik.isSubmitting}
               aria-disabled={signupFormik.isSubmitting}
             />

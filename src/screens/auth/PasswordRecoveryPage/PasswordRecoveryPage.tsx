@@ -157,7 +157,6 @@ const PasswordRecoveryPage = () => {
             onChange={passwordRecoveryFormik.handleChange}
             invalid={Boolean(passwordRecoveryFormik.errors.email)}
             autoComplete="email"
-            keyfilter='email'
             disabled={passwordRecoveryFormik.isSubmitting}
             aria-disabled={passwordRecoveryFormik.isSubmitting}
           />

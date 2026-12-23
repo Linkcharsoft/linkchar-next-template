@@ -197,7 +197,6 @@ const SignupConfirmationPage = ({ token, hasSession }: Props) => {
                   onChange={invalidTokenFormik.handleChange}
                   invalid={Boolean(invalidTokenFormik.errors.email)}
                   autoComplete="email"
-                  keyfilter='email'
                   disabled={invalidTokenFormik.isSubmitting}
                   aria-disabled={invalidTokenFormik.isSubmitting}
                 />
