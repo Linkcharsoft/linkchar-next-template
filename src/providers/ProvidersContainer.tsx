@@ -36,14 +36,33 @@ const ProvidersContainer = ({ children }: Props) => {
 
     authListener.current = getCookie(LISTENER_COOKIE_NAME) || null
 
+    let isSyncing = false
+
+    // router.refresh() leaves the page blank in WebKit when the proxy redirects it (Next 16.5), so ask first.
+    const syncRoute = async (listener: string | null) => {
+      isSyncing = true
+      try {
+        const { href } = globalThis.location
+        const { type } = await fetch(href, { method: 'HEAD', redirect: 'manual', cache: 'no-store' })
+        // Navigated meanwhile (e.g. the logout button): the answer is for another page, so the next tick asks again.
+        if (href !== globalThis.location.href) return
+        authListener.current = listener
+
+        if (type === 'opaqueredirect') globalThis.location.reload()
+        else router.refresh()
+      } catch {
+        // Offline: the listener stays outdated, so the next tick tries again.
+      } finally {
+        isSyncing = false
+      }
+    }
+
     const intervalId = setInterval(() => {
       const currentListener = getCookie(LISTENER_COOKIE_NAME) || null
 
-      if (currentListener === authListener.current) {
+      if (isSyncing || currentListener === authListener.current) {
         return
       }
-
-      authListener.current = currentListener
 
       // Session ended: clear the store (static routes don't mount AuthHydrator).
       if (!currentListener) {
@@ -52,7 +71,7 @@ const ProvidersContainer = ({ children }: Props) => {
         Sentry.setUser(null)
       }
 
-      router.refresh()
+      syncRoute(currentListener)
     }, 2000)
 
     return () => clearInterval(intervalId)

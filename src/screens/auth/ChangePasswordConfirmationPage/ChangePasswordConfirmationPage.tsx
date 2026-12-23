@@ -1,7 +1,6 @@
 'use client'
 import './ChangePasswordConfirmationPage.sass'
 import { useFormik } from 'formik'
-import { useRouter } from 'next/navigation'
 import { Password } from 'primereact/password'
 import { useEffect, useRef, useState } from 'react'
 import { useIsClient } from 'usehooks-ts'
@@ -33,7 +32,6 @@ const ChangePasswordConfirmationPage = ({ token }: Props) => {
   const setNotification = useModalStore((s) => s.setNotification)
   const user = useUserStore((s) => s.user)
   const isClient = useIsClient()
-  const router = useRouter()
   const [tokenStatus, setTokenStatus] = useState<TokenStatusType>('loading')
   const verifyTokenRef = useRef(false)
   const userMissingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -144,20 +142,24 @@ const ChangePasswordConfirmationPage = ({ token }: Props) => {
         })
 
         if (ok) {
-          // Assumes the backend revokes other refresh tokens on password change.
-          try {
-            await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' })
-          } catch (logoutError) {
-            captureError('logout-after-password-change', logoutError)
-          }
-
           setNotification({
             severity: 'success',
             summary: 'Password changed successfully!',
             detail: 'Redirecting to login page...'
           })
 
-          redirectTimeoutRef.current = setTimeout(() => router.replace('/login'), 2000)
+          // Log out right before leaving: earlier, the auth polling would redirect here first with this used link as `next`.
+          redirectTimeoutRef.current = setTimeout(async () => {
+            // Assumes the backend revokes other refresh tokens on password change.
+            try {
+              await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store' })
+            } catch (logoutError) {
+              captureError('logout-after-password-change', logoutError)
+            }
+
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load can't lose to the polling
+            globalThis.location.assign('/login')
+          }, 2000)
         } else {
           setNotification({
             severity: 'error',
