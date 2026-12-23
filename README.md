@@ -130,7 +130,7 @@ src/
 │   └── modals/           # Modal components (LoadingModal, StateModal, Toasts)
 ├── constants/        # App constants (auth.ts, env.ts)
 ├── cypress/          # E2E tests, fixtures, and utilities
-├── hooks/            # Custom React hooks (usePressKey, useTableParams, ...)
+├── hooks/            # Custom React hooks (usePersistentTimer, useTableParams, ...)
 ├── layouts/          # Layout components (AuthLayout, DashboardLayout, GeneralLayout)
 ├── providers/        # React providers (ProvidersContainer, ModalsProvider)
 ├── screens/          # Page-level components
@@ -168,12 +168,13 @@ The template includes a complete, production-ready auth system:
 ### How It Works
 
 1. **Login**: Credentials are sent to `/api/auth/login`, which calls the backend, receives JWT tokens, encrypts the session with AES-GCM, and sets an httpOnly cookie (`linkchar-session`).
-2. **Token Refresh**: On 401 responses, `customFetch` automatically refreshes the access token via `/api/auth/refresh`.
+2. **Token Refresh**: On 401 responses, `customFetch` automatically refreshes the access token via `/api/auth/refresh`. The user is logged out only when the backend rejects the refresh token (400, 401 or 403); a 429, a 5xx or a network error keeps the session and the caller gets `ok: false`.
 3. **Multi-tab Sync**: A non-httpOnly listener cookie (`linkchar-listener`) is polled every second to detect auth changes across browser tabs.
 4. **Route Protection**: Middleware (`src/proxy.ts`) enforces access control:
    - **Auth routes** (`/login`, `/signup`, etc.) — redirect authenticated users to `/dashboard`
    - **Protected routes** (`/dashboard`, etc.) — redirect unauthenticated users to `/login`
    - **Public routes** (`/`, `/sentry-example-page`) — accessible to everyone
+5. **Email links**: The backend's emails link to Spanish paths (`/registro/validar-email/…`, `/recuperar-contrasena/confirmar/…`, `/cambiar-contrasena/confirmar/…`). `redirects` in `next.config.ts` maps them to the routes above; update it if you rename those routes.
 
 ## Error Tracking (Sentry)
 
